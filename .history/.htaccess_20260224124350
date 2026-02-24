@@ -1,0 +1,48 @@
+# Disable directory browsing
+Options -Indexes
+
+# ----------------------------------------------------------------------
+# Rewrite engine
+# ----------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    Options +FollowSymlinks
+    RewriteEngine On
+
+    # ------------------------------------------------------------------
+    # SECURITY SHIELD: Block direct access to private folders (ADD THIS)
+    # This protects your code since it is now inside htdocs
+    # ------------------------------------------------------------------
+
+    # Add rwwite rules to this .htcess file to block direct access to the following folders and files
+    RewriteRule ^(app|system|vendor|writable|tests|\.env) - [F,L]
+# ======End rewrite rules for security shield
+    # Redirect Trailing Slashes...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Rewrite "www.example.com -> example.com"
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^ http://%1%{REQUEST_URI} [R=301,L]
+
+    # Checks to see if the user is attempting to access a valid file
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    # for your styling assets, you can add an exception to the rewrite rule
+        RewriteCond $1 !^(assets) 
+        # ============End exception for styling assets css styling
+    RewriteRule ^([\s\S]*)$ index.php/$1 [L,NC,QSA]
+
+    # Ensure Authorization header is passed along
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    ErrorDocument 404 index.php
+</IfModule>
+
+# Disable server signature start
+ServerSignature Off
